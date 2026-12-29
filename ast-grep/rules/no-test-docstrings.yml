@@ -1,0 +1,18 @@
+id: no-test-docstrings
+language: python
+severity: error
+message: Do not write docstrings in test functions.
+note: >-
+  The test's name says what it proves. Explain a surprising step in a comment beside it.
+files:
+  - tests*/**/*.py
+rule:
+  kind: expression_statement
+  nthChild: 1
+  has: { kind: string }
+  inside:
+    kind: block
+    inside:
+      kind: function_definition
+      field: body
+      has: { field: name, regex: ^test_ }

@@ -1,0 +1,17 @@
+id: no-literal-logger-name
+language: python
+severity: error
+message: Name loggers with `__name__`.
+note: >-
+  The name then says which module wrote the line.
+files:
+  - backend/**/*.py
+rule:
+  kind: call
+  all:
+    - has:
+        field: function
+        regex: ^(logging\.)?getLogger$
+    - has:
+        field: arguments
+        has: { kind: string }

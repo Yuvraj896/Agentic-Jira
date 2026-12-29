@@ -1,0 +1,10 @@
+id: no-conditional-expression
+language: python
+severity: error
+message: Use an `if` block instead of an inline `x if condition else y`.
+note: >-
+  A default first and then an `if` reads top to bottom.
+files:
+  - backend/**/*.py
+rule:
+  kind: conditional_expression

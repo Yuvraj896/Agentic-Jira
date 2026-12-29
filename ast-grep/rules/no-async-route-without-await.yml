@@ -1,0 +1,22 @@
+id: no-async-route-without-await
+language: python
+severity: error
+message: This `async def` endpoint never awaits, so slow code in it stops the whole server.
+note: >-
+  Use plain `def`; FastAPI then runs the endpoint in a worker thread.
+files:
+  - backend/**/*.py
+rule:
+  kind: function_definition
+  regex: ^async\s
+  inside:
+    kind: decorated_definition
+    has:
+      kind: decorator
+      regex: ^@\w+\.(get|post|put|patch|delete)\(
+  not:
+    has:
+      field: body
+      any:
+        - has: { kind: await, stopBy: end }
+        - has: { regex: ^async\s, stopBy: end }

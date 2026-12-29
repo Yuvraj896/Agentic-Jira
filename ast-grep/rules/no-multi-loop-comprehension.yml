@@ -1,0 +1,19 @@
+id: no-multi-loop-comprehension
+language: python
+severity: error
+message: Use nested `for` loops instead of two `for` clauses in one comprehension.
+note: >-
+  The order of the clauses is easy to misread.
+files:
+  - backend/**/*.py
+rule:
+  any:
+    - kind: list_comprehension
+    - kind: set_comprehension
+    - kind: dictionary_comprehension
+    - kind: generator_expression
+  has:
+    kind: for_in_clause
+    nthChild:
+      position: 2
+      ofRule: { kind: for_in_clause }

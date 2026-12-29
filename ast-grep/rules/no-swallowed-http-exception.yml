@@ -1,0 +1,25 @@
+id: no-swallowed-http-exception
+language: python
+severity: error
+message: This `except` also catches the `HTTPException` raised in its own `try`.
+note: >-
+  The user would never see that error. Raise it before the `try`, or catch a narrower exception.
+files:
+  - backend/**/*.py
+rule:
+  kind: raise_statement
+  regex: ^raise\s+(\w+\.)*HTTPException\b
+  inside:
+    stopBy:
+      kind: function_definition
+    kind: block
+    inside:
+      kind: try_statement
+      field: body
+      has:
+        kind: except_clause
+        regex: ^except(\s*:|\s+(Exception|BaseException)\b)
+        not:
+          has:
+            kind: block
+            has: { kind: raise_statement, regex: ^raise$ }

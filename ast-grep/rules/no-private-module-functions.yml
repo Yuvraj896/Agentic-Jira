@@ -1,0 +1,20 @@
+id: no-private-module-functions
+language: python
+severity: error
+message: Give module functions public names, without a leading underscore.
+note: >-
+  The name must say what the function does. A function only one caller needs may belong inside that caller. Methods may stay private.
+files:
+  - backend/**/*.py
+  - tests*/**/*.py
+rule:
+  kind: identifier
+  regex: ^_[^_]
+  inside:
+    field: name
+    kind: function_definition
+    any:
+      - inside: { kind: module }
+      - inside:
+          kind: decorated_definition
+          inside: { kind: module }

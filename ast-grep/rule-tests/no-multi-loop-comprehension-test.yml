@@ -1,0 +1,7 @@
+id: no-multi-loop-comprehension
+valid:
+  - |
+    keys = [issue.key for issue in issues]
+invalid:
+  - |
+    keys = [issue.key for page in pages for issue in page]

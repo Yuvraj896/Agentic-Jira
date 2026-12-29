@@ -1,0 +1,15 @@
+id: jira-is-read-only
+valid:
+  - |
+    request = http.build_request("GET", "/myself")
+  - |
+    request = http.build_request("POST", "/search", json=body)
+invalid:
+  - |
+    request = http.build_request("DELETE", "/issue/SAM-1")
+  - |
+    request = http.build_request("POST", "/issue", json=body)
+  - |
+    await http.put("/issue/SAM-1", json=body)
+  - |
+    await http.post("/issue", json=body)

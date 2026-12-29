@@ -1,0 +1,13 @@
+id: keyword-arguments-for-large-calls
+valid:
+  - |
+    build(first=1, second=2, third=3, fourth=4)
+  - |
+    build(1, 2, 3)
+  - |
+    print(1, 2, 3, 4)
+invalid:
+  - |
+    build(1, 2, 3, 4)
+  - |
+    build(1, second=2, third=3, fourth=4)

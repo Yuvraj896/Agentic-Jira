@@ -1,0 +1,68 @@
+# The checks for every commit, for `make check` and for CI. Run by `prek`.
+# Uses the tools from .venv, so versions match requirements-dev.txt.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: trailing-whitespace
+        name: Trim Trailing Whitespace
+        entry: .venv/bin/trailing-whitespace-fixer
+        language: system
+        types: [text]
+
+      - id: end-of-file-fixer
+        name: Fix End Of Files
+        entry: .venv/bin/end-of-file-fixer
+        language: system
+        types: [text]
+
+      - id: ruff-check
+        name: Ruff Check
+        entry: .venv/bin/ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: ruff-format
+        name: Ruff Format
+        entry: .venv/bin/ruff format
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: code-rules
+        name: Code Rules
+        entry: .venv/bin/ast-grep scan
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: code-rule-tests
+        name: Code Rule Tests
+        entry: .venv/bin/ast-grep test --skip-snapshot-tests
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: mypy
+        name: Mypy
+        entry: .venv/bin/mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # Runs on every change: some tests read the docs and the folder layout.
+      - id: unit-tests
+        name: Unit Tests
+        entry: .venv/bin/pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: commit-message
+        name: Commit Message
+        entry: .venv/bin/cz check --commit-msg-file
+        language: system
+        stages: [commit-msg]

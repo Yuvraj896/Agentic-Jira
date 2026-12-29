@@ -1,0 +1,12 @@
+id: no-string-enum-without-strenum
+valid:
+  - |
+    class Suite(StrEnum):
+        SANITY = "sanity"
+  - |
+    class Level(Enum):
+        LOW = 1
+invalid:
+  - |
+    class Suite(Enum):
+        SANITY = "sanity"

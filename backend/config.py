@@ -1,50 +1,45 @@
-from __future__ import annotations
+from functools import lru_cache
+from typing import Annotated
 
-import os
-from dataclasses import dataclass
-from pathlib import Path
-
-from dotenv import load_dotenv
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
-@dataclass(frozen=True)
-class Settings:
+class Settings(BaseSettings):
+    """Read from `.env` and the environment; `JIRA_BASE_URL` fills `jira_base_url`."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", frozen=True)
+
     jira_base_url: str
-    jira_verify_ssl: bool
-    jira_timeout_seconds: float
-    ollama_url: str
-    ollama_model: str
-    teams_config: Path
-    session_ttl_seconds: int
-    agent_max_tool_calls: int
-    agent_summary_issue_limit: int
-    cookie_secure: bool
-    cors_origins: list[str]
+    jira_verify_ssl: bool = True
+    jira_timeout_seconds: float = 30
+
+    openai_api_key: SecretStr = SecretStr("")
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_model: str = "gpt-6-luna"
+    openai_timeout_seconds: float = 45
+
+    session_ttl_seconds: int = 8 * 60 * 60
+    cookie_secure: bool = False
+    # NoDecode: the value is a comma-separated list, not JSON.
+    cors_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @field_validator("jira_base_url")
+    @classmethod
+    def strip_trailing_slash(cls, value: str) -> str:
+        return value.rstrip("/")
 
 
-def _as_bool(value: str | None, default: bool) -> bool:
-    if value is None:
-        return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
-
-
-def load_settings() -> Settings:
-    load_dotenv()
-    root = Path(__file__).resolve().parent.parent
-    teams_path = Path(os.environ.get("TEAMS_CONFIG", "teams.yaml"))
-    if not teams_path.is_absolute():
-        teams_path = root / teams_path
-    origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
-    return Settings(
-        jira_base_url=os.environ.get("JIRA_BASE_URL", "https://jira-prod.radcom.co.il:8443").rstrip("/"),
-        jira_verify_ssl=_as_bool(os.environ.get("JIRA_VERIFY_SSL"), False),
-        jira_timeout_seconds=float(os.environ.get("JIRA_TIMEOUT_SECONDS", "30")),
-        ollama_url=os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"),
-        ollama_model=os.environ.get("OLLAMA_MODEL", "qwen3.5:4b"),
-        teams_config=teams_path,
-        session_ttl_seconds=int(os.environ.get("SESSION_TTL_SECONDS", str(8 * 60 * 60))),
-        agent_max_tool_calls=int(os.environ.get("AGENT_MAX_TOOL_CALLS", "3")),
-        agent_summary_issue_limit=int(os.environ.get("AGENT_SUMMARY_ISSUE_LIMIT", "50")),
-        cookie_secure=_as_bool(os.environ.get("COOKIE_SECURE"), False),
-        cors_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
-    )
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
