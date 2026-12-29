@@ -1,0 +1,11 @@
+id: no-custom-context-manager
+valid:
+  - |
+    class JiraClient:
+        async def aclose(self):
+            await self.http.aclose()
+invalid:
+  - |
+    class JiraClient:
+        async def __aenter__(self):
+            return self

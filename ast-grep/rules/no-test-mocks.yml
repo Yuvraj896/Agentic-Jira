@@ -1,0 +1,23 @@
+id: no-test-mocks
+language: python
+severity: error
+message: Do not mock or patch. Use plain values in `tests/` and the real services in `tests_backend/`.
+note: >-
+  A mocked test keeps passing when the real service disagrees. See the python-tests skill.
+files:
+  - tests*/**/*.py
+rule:
+  any:
+    - kind: dotted_name
+      regex: ^(unittest\.mock|mock|pytest_mock|respx|responses)$
+      inside:
+        stopBy: end
+        any:
+          - kind: import_statement
+          - kind: import_from_statement
+    - kind: identifier
+      regex: ^(\w*Mock|MockTransport|MonkeyPatch|monkeypatch|mocker)$
+    - kind: call
+      has:
+        field: function
+        regex: ^(mock\.)?patch(\.\w+)?$

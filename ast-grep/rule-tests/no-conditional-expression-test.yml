@@ -1,0 +1,9 @@
+id: no-conditional-expression
+valid:
+  - |
+    rate = None
+    if executed:
+        rate = passed / executed
+invalid:
+  - |
+    rate = passed / executed if executed else None

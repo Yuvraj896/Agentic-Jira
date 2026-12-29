@@ -1,0 +1,9 @@
+id: no-test-functions-outside-test-files
+valid:
+  - |
+    def ticket(key):
+        return key
+invalid:
+  - |
+    def test_ticket():
+        assert True

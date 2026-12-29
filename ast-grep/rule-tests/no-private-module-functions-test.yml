@@ -1,0 +1,17 @@
+id: no-private-module-functions
+valid:
+  - |
+    def find_suite(run):
+        return run
+  - |
+    class JiraClient:
+        def _send(self):
+            return 1
+invalid:
+  - |
+    def _find_suite(run):
+        return run
+  - |
+    @cache
+    def _load():
+        return 1

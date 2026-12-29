@@ -1,0 +1,29 @@
+id: jira-is-read-only
+language: python
+severity: error
+message: Jira is read-only. Only `GET` requests and `POST /search` are allowed.
+note: >-
+  Adding a call that changes tickets is a product decision; see AGENTS.md.
+files:
+  - backend/jira/**/*.py
+rule:
+  any:
+    - kind: string
+      regex: ^["'](PUT|PATCH|DELETE)["']$
+    - kind: attribute
+      has:
+        field: attribute
+        regex: ^(put|patch|delete)$
+    - kind: call
+      has:
+        field: function
+        regex: \.post$
+    - kind: argument_list
+      all:
+        - has:
+            kind: string
+            regex: ^["']POST["']$
+        - not:
+            has:
+              kind: string
+              regex: ^["']/search["']$

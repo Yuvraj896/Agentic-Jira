@@ -1,0 +1,18 @@
+id: no-swallowed-http-exception
+valid:
+  - |
+    try:
+        raise HTTPException(400, "no")
+    except ValueError:
+        pass
+  - |
+    try:
+        raise HTTPException(400, "no")
+    except Exception:
+        raise
+invalid:
+  - |
+    try:
+        raise HTTPException(400, "no")
+    except Exception:
+        log()

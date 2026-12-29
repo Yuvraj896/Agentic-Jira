@@ -1,0 +1,22 @@
+id: no-test-mocks
+valid:
+  - |
+    response = httpx.Response(429)
+  - |
+    response = client.patch("/api/session")
+invalid:
+  - |
+    from unittest.mock import AsyncMock
+  - |
+    import respx
+  - |
+    client = MagicMock()
+  - |
+    def test_env(monkeypatch):
+        monkeypatch.setenv("A", "1")
+  - |
+    transport = httpx.MockTransport(handler)
+  - |
+    @patch("backend.jira.client.JiraClient")
+    def test_search():
+        pass

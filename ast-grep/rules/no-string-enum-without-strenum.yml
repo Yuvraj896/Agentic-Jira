@@ -1,0 +1,21 @@
+id: no-string-enum-without-strenum
+language: python
+severity: error
+message: Use `StrEnum` for an enum of strings.
+note: >-
+  Its values then compare and serialize as plain strings.
+files:
+  - backend/**/*.py
+rule:
+  kind: class_definition
+  all:
+    - has:
+        field: superclasses
+        has: { regex: ^(enum\.)?Enum$ }
+    - has:
+        field: body
+        has:
+          kind: expression_statement
+          has:
+            kind: assignment
+            has: { field: right, kind: string }

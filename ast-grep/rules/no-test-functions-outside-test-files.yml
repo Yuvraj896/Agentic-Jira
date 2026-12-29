@@ -1,0 +1,13 @@
+id: no-test-functions-outside-test-files
+language: python
+severity: error
+message: Pytest does not run this, because it only collects `test_*.py` files.
+note: >-
+  Rename the helper, or move the test into a `test_*.py` file.
+files:
+  - tests*/**/*.py
+ignores:
+  - tests*/**/test_*.py
+rule:
+  kind: function_definition
+  has: { field: name, regex: ^test_ }

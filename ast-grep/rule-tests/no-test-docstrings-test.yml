@@ -1,0 +1,11 @@
+id: no-test-docstrings
+valid:
+  - |
+    def test_run_stays_visible():
+        # Jira hides it from other users.
+        assert True
+invalid:
+  - |
+    def test_run_stays_visible():
+        """Check the run."""
+        assert True

@@ -1,0 +1,28 @@
+id: no-exception-text-in-server-error
+language: python
+severity: error
+message: This 5xx error sends the exception's text to the user.
+note: >-
+  Exception text can hold addresses, keys or ticket text. Write a fixed message that says what to do.
+files:
+  - backend/**/*.py
+rule:
+  kind: call
+  all:
+    - has:
+        field: function
+        regex: ^(\w+\.)*HTTPException$
+    # First: this names the exception the last check looks for.
+    - inside:
+        stopBy: end
+        kind: except_clause
+        has:
+          kind: as_pattern
+          has:
+            field: alias
+            has: { pattern: $ERROR }
+    - has:
+        field: arguments
+        all:
+          - has: { regex: '^(status_code\s*=\s*)?5\d\d$' }
+          - has: { pattern: $ERROR, kind: identifier, stopBy: end }

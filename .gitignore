@@ -36,16 +36,6 @@ coverage.xml
 htmlcov/
 .hypothesis/
 
-# Frontend dependencies and build output
-node_modules/
-frontend/dist/
-frontend/.vite/
-*.tsbuildinfo
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
 # Local runtime data
 *.db
 *.db-shm
@@ -58,6 +48,9 @@ pnpm-debug.log*
 *.cache
 .cache/
 generated/
+
+# Diffs written by the pr-review skill
+.agentic-review/
 
 # Legacy report artifacts (not source code)
 Report CSV/

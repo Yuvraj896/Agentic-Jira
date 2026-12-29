@@ -1,0 +1,23 @@
+id: no-exception-text-in-server-error
+valid:
+  - |
+    try:
+        call()
+    except ValueError as exc:
+        raise HTTPException(502, "Jira failed. Try again.") from exc
+  - |
+    try:
+        call()
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+invalid:
+  - |
+    try:
+        call()
+    except ValueError as exc:
+        raise HTTPException(502, str(exc)) from exc
+  - |
+    try:
+        call()
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail=f"Failed: {exc}") from exc

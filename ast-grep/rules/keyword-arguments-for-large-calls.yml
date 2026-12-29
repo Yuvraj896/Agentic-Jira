@@ -1,0 +1,34 @@
+id: keyword-arguments-for-large-calls
+language: python
+severity: error
+message: Name the arguments of a call that has four or more.
+note: >-
+  Write `f(first=a, second=b, third=c, fourth=d)`. Positions are hard to read and easy to swap.
+files:
+  - backend/**/*.py
+utils:
+  argument:
+    pattern: $_
+    not:
+      any:
+        - kind: comment
+        - kind: list_splat
+        - kind: dictionary_splat
+rule:
+  kind: call
+  not:
+    has:
+      field: function
+      regex: ^(zip|min|max|print|app\.add_middleware)$
+  has:
+    field: arguments
+    kind: argument_list
+    all:
+      - has:
+          nthChild:
+            position: 4
+            ofRule: { matches: argument }
+      - has:
+          all:
+            - matches: argument
+            - not: { kind: keyword_argument }

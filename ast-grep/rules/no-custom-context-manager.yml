@@ -1,0 +1,13 @@
+id: no-custom-context-manager
+language: python
+severity: error
+message: Do not write a class with `__enter__` or `__aenter__`.
+note: >-
+  Give the class `aclose` and use `contextlib.aclosing`, or use `try` and `finally`.
+files:
+  - backend/**/*.py
+rule:
+  kind: function_definition
+  has:
+    field: name
+    regex: ^__a?(enter|exit)__$
